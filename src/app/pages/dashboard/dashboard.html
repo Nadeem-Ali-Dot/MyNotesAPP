@@ -1,0 +1,797 @@
+<div class="app-layout">
+
+  <!-- Header -->
+
+  <header class="header">
+
+    <div class="brand">
+
+      <button
+        class="icon-btn"
+        aria-label="Toggle sidebar"
+        (click)="toggleSidebar()">
+
+        <lucide-icon [img]="icons.Menu">
+        </lucide-icon>
+
+      </button>
+
+      <div class="brand-logo">
+
+        <lucide-icon [img]="icons.NotebookPen">
+        </lucide-icon>
+
+      </div>
+
+      <h2>My Notes</h2>
+
+    </div>
+
+
+    <!-- Search -->
+
+    <div class="header-search">
+
+      <lucide-icon
+        [img]="icons.Search"
+        [size]="20">
+      </lucide-icon>
+
+      <input
+        type="search"
+        placeholder="Search your notes..."
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        (keyup.enter)="loadNotes()"
+        (search)="loadNotes()"
+      />
+
+      <button
+        class="icon-btn"
+        aria-label="Search notes"
+        (click)="loadNotes()">
+
+        <lucide-icon
+          [img]="icons.Search"
+          [size]="18">
+        </lucide-icon>
+
+      </button>
+
+    </div>
+
+
+    <!-- User Profile -->
+
+    <div class="user-profile">
+
+      <div class="avatar">
+
+        {{ userInitial() }}
+
+      </div>
+
+      <span class="user-name">
+
+        {{ userName() }}
+
+      </span>
+
+      <button
+        class="icon-btn"
+        title="Logout"
+        (click)="logout()">
+
+        <lucide-icon
+          [img]="icons.LogOut"
+          [size]="20">
+        </lucide-icon>
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <div class="workspace">
+
+    <!-- Sidebar -->
+
+    @if (sidebarOpen()) {
+
+      <aside class="sidebar">
+
+        <button
+          class="primary-btn new-note-btn"
+          (click)="openEditor()">
+
+          <lucide-icon
+            [img]="icons.Plus"
+            [size]="20">
+          </lucide-icon>
+
+          New note
+
+        </button>
+
+
+        <div class="section-label">
+          WORKSPACE
+        </div>
+
+
+        <!-- Navigation -->
+
+        <nav class="navigation">
+
+          @for (item of navigation; track item.status) {
+
+            <button
+              class="nav-item"
+              [class.active]="
+                status() === item.status &&
+                categoryId() === null
+              "
+              (click)="selectStatus(item.status)">
+
+              <lucide-icon
+                [img]="item.icon"
+                [size]="19">
+              </lucide-icon>
+
+              {{ item.label }}
+
+            </button>
+
+          }
+
+        </nav>
+
+
+        <div class="sidebar-divider"></div>
+
+
+        <!-- Categories -->
+
+        <div class="category-heading">
+
+          <span class="section-label">
+            CATEGORIES
+          </span>
+
+          <button
+            class="icon-btn"
+            title="Add category"
+            (click)="toggleCategoryEditor()">
+
+            <lucide-icon
+              [img]="icons.Plus"
+              [size]="17">
+            </lucide-icon>
+
+          </button>
+
+        </div>
+
+
+        <!-- Create Category -->
+
+        @if (categoryEditorOpen()) {
+
+          <div class="category-form">
+
+            <input
+              placeholder="Category name"
+              maxlength="100"
+              [ngModel]="newCategory()"
+              (ngModelChange)="newCategory.set($event)"
+              (keyup.enter)="createCategory()"
+            />
+
+            <button
+              class="primary-btn"
+              [disabled]="
+                !newCategory().trim() ||
+                categorySaving()
+              "
+              (click)="createCategory()">
+
+              {{ categorySaving() ? 'Adding...' : 'Add' }}
+
+            </button>
+
+          </div>
+
+        }
+
+
+        <!-- Category List -->
+
+        @for (category of categories(); track category.id) {
+
+          <div
+            class="category-row"
+            [class.active]="categoryId() === category.id">
+
+            <button
+              class="category-name"
+              (click)="selectCategory(category.id)">
+
+              <lucide-icon
+                [img]="icons.Folder"
+                [size]="18">
+              </lucide-icon>
+
+              <span>{{ category.name }}</span>
+
+            </button>
+
+
+            <button
+              class="icon-btn"
+              title="Rename category"
+              (click)="renameCategory(category)">
+
+              <lucide-icon
+                [img]="icons.Pencil"
+                [size]="14">
+              </lucide-icon>
+
+            </button>
+
+
+            <button
+              class="icon-btn danger"
+              title="Delete category"
+              (click)="deleteCategory(category)">
+
+              <lucide-icon
+                [img]="icons.Trash2"
+                [size]="14">
+              </lucide-icon>
+
+            </button>
+
+          </div>
+
+        }
+
+
+        <div class="sidebar-footer">
+
+          Your thoughts, organized.
+
+          <small>My Notes · v1.0</small>
+
+        </div>
+
+      </aside>
+
+    }
+
+
+    <!-- Main Content -->
+
+    <main class="main-content">
+
+      <div class="page-heading">
+
+        <div>
+
+          <h1>{{ heading() }}</h1>
+
+          <p>
+
+            {{ noteCount() }}
+
+            {{ noteCount() === 1 ? 'note' : 'notes' }}
+
+          </p>
+
+        </div>
+
+
+        <div class="page-actions">
+
+          <button
+            class="icon-btn view-btn"
+            title="Change layout"
+            (click)="toggleGridView()">
+
+            <lucide-icon
+              [img]="gridView()
+                ? icons.List
+                : icons.LayoutGrid"
+              [size]="20">
+            </lucide-icon>
+
+          </button>
+
+
+          <button
+            class="primary-btn"
+            (click)="openEditor()">
+
+            <lucide-icon
+              [img]="icons.Plus"
+              [size]="19">
+            </lucide-icon>
+
+            New note
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- Error Message -->
+
+      @if (error() && !editorOpen()) {
+
+        <div class="error-message" role="alert">
+
+          {{ error() }}
+
+          <button
+            class="icon-btn"
+            aria-label="Dismiss error"
+            (click)="clearError()">
+
+            <lucide-icon
+              [img]="icons.X"
+              [size]="16">
+            </lucide-icon>
+
+          </button>
+
+        </div>
+
+      }
+
+
+      <!-- Loading -->
+
+      @if (loading()) {
+
+        <div class="loading-state">
+
+          <div class="spinner"></div>
+
+          <p>Loading your notes...</p>
+
+        </div>
+
+      }
+
+
+      <!-- Empty State -->
+
+      @else if (notes().length === 0) {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+
+            <lucide-icon
+              [img]="icons.StickyNote"
+              [size]="42">
+            </lucide-icon>
+
+          </div>
+
+          <h2>No notes found</h2>
+
+          <p>Your notes will appear here.</p>
+
+          @if (status() === 'active') {
+
+            <button
+              class="primary-btn"
+              (click)="openEditor()">
+
+              Create a note
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+
+      <!-- Notes List -->
+
+      @else {
+
+        <div
+          class="notes-grid"
+          [class.list-view]="!gridView()">
+
+          @for (note of notes(); track note.id) {
+
+            <article
+              class="note-card"
+              [style.background]="note.color">
+
+
+              <!-- Note Title -->
+
+              <div class="note-header">
+
+                <h3>{{ note.title }}</h3>
+
+                @if (note.isPinned) {
+
+                  <lucide-icon
+                    [img]="icons.Pin"
+                    [size]="17">
+                  </lucide-icon>
+
+                }
+
+              </div>
+
+
+              <!-- Note Content -->
+
+              <p class="note-content">
+
+                {{ note.content }}
+
+              </p>
+
+
+              <!-- Note Category -->
+
+              @if (note.categoryName) {
+
+                <span class="category-tag">
+
+                  {{ note.categoryName }}
+
+                </span>
+
+              }
+
+
+              <!-- Note Footer -->
+
+              <div class="note-footer">
+
+                <span class="note-date">
+
+                  {{ (note.updatedAt || note.createdAt)
+                     | date:'dd MMM yyyy' }}
+
+                </span>
+
+
+                <div class="note-actions">
+
+
+                  <!-- Trash Actions -->
+
+                  @if (note.isDeleted) {
+
+                    <button
+                      class="icon-btn"
+                      title="Restore"
+                      (click)="restoreNote(note)">
+
+                      <lucide-icon
+                        [img]="icons.RotateCcw"
+                        [size]="18">
+                      </lucide-icon>
+
+                    </button>
+
+
+                    <button
+                      class="icon-btn danger"
+                      title="Delete permanently"
+                      (click)="permanentDelete(note)">
+
+                      <lucide-icon
+                        [img]="icons.Trash2"
+                        [size]="18">
+                      </lucide-icon>
+
+                    </button>
+
+                  }
+
+
+                  <!-- Active Note Actions -->
+
+                  @else {
+
+                    <button
+                      class="icon-btn"
+                      title="Edit note"
+                      (click)="openEditor(note)">
+
+                      <lucide-icon
+                        [img]="icons.Pencil"
+                        [size]="17">
+                      </lucide-icon>
+
+                    </button>
+
+
+                    @if (!note.isArchived) {
+
+                      <button
+                        class="icon-btn"
+                        [title]="note.isPinned
+                          ? 'Unpin' : 'Pin'"
+                        (click)="togglePin(note)">
+
+                        <lucide-icon
+                          [img]="note.isPinned
+                            ? icons.PinOff
+                            : icons.Pin"
+                          [size]="17">
+                        </lucide-icon>
+
+                      </button>
+
+                    }
+
+
+                    <button
+                      class="icon-btn"
+                      [title]="note.isArchived
+                        ? 'Unarchive' : 'Archive'"
+                      (click)="toggleArchive(note)">
+
+                      <lucide-icon
+                        [img]="note.isArchived
+                          ? icons.ArchiveRestore
+                          : icons.Archive"
+                        [size]="17">
+                      </lucide-icon>
+
+                    </button>
+
+
+                    <button
+                      class="icon-btn danger"
+                      title="Move to trash"
+                      (click)="deleteNote(note)">
+
+                      <lucide-icon
+                        [img]="icons.Trash2"
+                        [size]="17">
+                      </lucide-icon>
+
+                    </button>
+
+                  }
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
+    </main>
+
+  </div>
+
+
+  <!-- Note Editor Modal -->
+
+  @if (editorOpen()) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeEditor()">
+
+      <section
+        class="editor-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editor-title"
+        (click)="$event.stopPropagation()">
+
+
+        <!-- Modal Header -->
+
+        <div class="modal-header">
+
+          <h2 id="editor-title">
+
+            {{ isEditing() ? 'Edit note' : 'Create note' }}
+
+          </h2>
+
+          <button
+            class="icon-btn"
+            aria-label="Close editor"
+            [disabled]="saving()"
+            (click)="closeEditor()">
+
+            <lucide-icon [img]="icons.X">
+            </lucide-icon>
+
+          </button>
+
+        </div>
+
+
+        <!-- Note Form -->
+
+        <form (ngSubmit)="saveNote()">
+
+
+          <!-- Title -->
+
+          <div class="form-group">
+
+            <label for="note-title">
+              Title
+            </label>
+
+            <input
+              id="note-title"
+              name="title"
+              placeholder="Give your note a title"
+              [ngModel]="form().title"
+              (ngModelChange)="updateTitle($event)"
+              [disabled]="saving()"
+              maxlength="200"
+              required
+            />
+
+          </div>
+
+
+          <!-- Content -->
+
+          <div class="form-group">
+
+            <label for="note-content">
+              Content
+            </label>
+
+            <textarea
+              id="note-content"
+              name="content"
+              rows="8"
+              placeholder="Write your thoughts here..."
+              [ngModel]="form().content"
+              (ngModelChange)="updateContent($event)"
+              [disabled]="saving()">
+            </textarea>
+
+          </div>
+
+
+          <!-- Category -->
+
+          <div class="form-group">
+
+            <label for="note-category">
+              Category
+            </label>
+
+            <select
+              id="note-category"
+              name="categoryId"
+              [ngModel]="form().categoryId"
+              (ngModelChange)="updateCategory($event)"
+              [disabled]="saving()">
+
+              <option [ngValue]="null">
+                No category
+              </option>
+
+              @for (category of categories(); track category.id) {
+
+                <option [ngValue]="category.id">
+
+                  {{ category.name }}
+
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+
+          <!-- Color Picker -->
+
+          <div class="form-group">
+
+            <label>Note color</label>
+
+            <div class="color-picker">
+
+              @for (color of colors; track color) {
+
+                <button
+                  type="button"
+                  class="color-option"
+                  [style.background]="color"
+                  [class.selected]="form().color === color"
+                  [attr.aria-label]="'Select color ' + color"
+                  [disabled]="saving()"
+                  (click)="updateColor(color)">
+
+                  @if (form().color === color) {
+
+                    <lucide-icon
+                      [img]="icons.Check"
+                      [size]="18">
+                    </lucide-icon>
+
+                  }
+
+                </button>
+
+              }
+
+            </div>
+
+          </div>
+
+
+          <!-- Modal Error -->
+
+          @if (error()) {
+
+            <div class="error-message" role="alert">
+
+              {{ error() }}
+
+            </div>
+
+          }
+
+
+          <!-- Modal Footer -->
+
+          <div class="modal-footer">
+
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="saving()"
+              (click)="closeEditor()">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="submit"
+              class="primary-btn"
+              [disabled]="!canSave()">
+
+              {{ saving() ? 'Saving...' : 'Save note' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+    </div>
+
+  }
+
+</div>

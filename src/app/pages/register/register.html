@@ -1,0 +1,160 @@
+<div class="register-page">
+  <div class="register-card">
+
+    <div class="logo">📝</div>
+
+    <h1>Create your account</h1>
+
+    <p class="subtitle">
+      A little space for all your big ideas.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="register()">
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullName">Full name</label>
+
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          placeholder="Enter your full name"
+          autocomplete="name"
+        />
+
+        @if (form.controls.fullName.touched &&
+             form.controls.fullName.invalid) {
+          <small class="validation-error">
+            Enter a valid name (maximum 100 characters).
+          </small>
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email address</label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        />
+
+        @if (form.controls.email.touched &&
+             form.controls.email.invalid) {
+          <small class="validation-error">
+            Enter a valid email address.
+          </small>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+
+        <div class="password-field">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showPassword = !showPassword">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+
+        <!-- Password Strength -->
+        <div class="strength-track">
+          <div
+            class="strength-bar"
+            [style.width.%]="passwordStrength * 20"
+            [style.background]="strengthColor">
+          </div>
+        </div>
+
+        <small class="password-hint">
+          Minimum 8 characters, uppercase, lowercase,
+          number and special character.
+        </small>
+
+        @if (form.controls.password.touched &&
+             form.controls.password.invalid) {
+          <small class="validation-error">
+            Password does not meet the requirements.
+          </small>
+        }
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label for="confirmPassword">
+          Confirm password
+        </label>
+
+        <div class="password-field">
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showConfirmPassword = !showConfirmPassword">
+
+            {{ showConfirmPassword ? 'Hide' : 'Show' }}
+
+          </button>
+        </div>
+
+        @if (form.controls.confirmPassword.touched &&
+             form.hasError('passwordMismatch')) {
+          <small class="validation-error">
+            Passwords do not match.
+          </small>
+        }
+      </div>
+
+      <!-- Error Message -->
+      @if (error) {
+        <div class="error-message" role="alert">
+          {{ error }}
+        </div>
+      }
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="register-btn"
+        [disabled]="form.invalid || loading">
+
+        @if (loading) {
+          <span class="spinner"></span>
+          Creating account...
+        } @else {
+          Create account →
+        }
+
+      </button>
+
+    </form>
+
+    <p class="login-text">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+
+  </div>
+</div>

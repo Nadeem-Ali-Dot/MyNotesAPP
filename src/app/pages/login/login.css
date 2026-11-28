@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(
+    135deg, #e8f0eb, #f7f9f7
+  );
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 24px;
+  border: 1px solid #e0e8e2;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.06);
+}
+
+.logo {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  display: grid;
+  place-items: center;
+  background: #245c49;
+  border-radius: 16px;
+  font-size: 28px;
+}
+
+h1 {
+  text-align: center;
+  color: #18372c;
+  font-size: 28px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.subtitle {
+  text-align: center;
+  color: #74817a;
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  color: #243b31;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 14px 16px;
+  background: #fafcfb;
+  border: 1px solid #dce3de;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+  color: #18372c;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: #245c49;
+  box-shadow: 0 0 0 3px #245c4915;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #245c49;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: #245c49;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.login-btn:hover:not(:disabled) {
+  background: #194635;
+  transform: translateY(-1px);
+}
+
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-text {
+  text-align: center;
+  color: #74817a;
+  font-size: 13px;
+  margin-top: 26px;
+}
+
+.register-text a {
+  color: #245c49;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-text a:hover {
+  text-decoration: underline;
+}
+
+.error-message {
+  background: #fef2f2;
+  color: #b91c1c;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+}
