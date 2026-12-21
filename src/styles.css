@@ -1,1 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
+html, body {
+  overscroll-behavior-y: none;
+}
+
+html, body {
+  overscroll-behavior: none;
+  overflow-x: hidden;
+  touch-action: pan-x pan-y;
+}
+
+/* Prevent text selection (optional) */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
